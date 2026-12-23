@@ -76,7 +76,7 @@ action :add do
     # The notify scripts add an iptables REDIRECT on the nodes without the VIP: it
     # rewrites the destination to a local IP before IPVS sees it, so the local
     # service gets the packet.
-    %w(redborder-netflow2kafka redborder-sflow2kafka).each do |svc|
+    %w(redborder-netflow2kafka redborder-sflow2kafka redborder-syslog2kafka).each do |svc|
       vip = virtual_ips.dig('external', svc, 'ip')
       next if vip.nil?
 

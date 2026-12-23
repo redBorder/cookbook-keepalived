@@ -1,6 +1,12 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.0
+
+  - Juan Soto
+    - [c3a2b0a] Add notify scripts for the redborder-syslog2kafka virtual ip
+    - [d9e2566] Allow balancing the same port in UDP and TCP on a virtual ip
+
 ## 3.0.0
 
   - Miguel Negrón

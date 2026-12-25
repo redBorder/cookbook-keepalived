@@ -1,6 +1,14 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.1
+
+  - Miguel Negrón
+    - [4c00b7c] Merge pull request #31 from redBorder/improvement/restart_on_failure
+  - manegron
+    - [4c00b7c] Merge pull request #31 from redBorder/improvement/restart_on_failure
+    - [9332890] Restart keepalived when it dies
+
 ## 3.1.0
 
   - Juan Soto

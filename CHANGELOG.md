@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.2
+
+  - Miguel Negrón
+    - [a26da58] Merge pull request #32 from redBorder/feature/sbom
+  - manegron
+    - [a26da58] Generate the SBOM and the vulnerability report of each release
+
 ## 3.1.1
 
   - Miguel Negrón

@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.4
+
+  - Miguel Negrón
+    - [715e70f] Merge pull request #34 from redBorder/bugfix/#27916_apply_updated_notify_scripts
+  - manegron
+    - [715e70f] Run a notify script once when chef changes it
+
 ## 3.1.3
 
   - Miguel Negrón

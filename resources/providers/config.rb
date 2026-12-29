@@ -131,6 +131,22 @@ action :add do
       end
     end
 
+    # The notify scripts call firewall-cmd (notify.erb), which keepalived_t may not run
+    # (D-Bus to firewalld): they run as keepalived_unconfined_script_t, the type of the
+    # policy for the scripts of keepalived
+    notify_scripts_fcontext = '/usr/lib/redborder/bin/rb_keepalived_.*_notify_.*\\.sh'
+    execute 'label_keepalived_notify_scripts' do
+      command "semanage fcontext -a -t keepalived_unconfined_script_exec_t '#{notify_scripts_fcontext}'"
+      only_if 'selinuxenabled'
+      not_if { shell_out('semanage fcontext -l -C').stdout.include?('rb_keepalived_') }
+    end
+
+    execute 'restorecon_keepalived_notify_scripts' do
+      command 'restorecon /usr/lib/redborder/bin/rb_keepalived_*_notify_*.sh'
+      only_if 'selinuxenabled'
+      only_if { Dir.glob('/usr/lib/redborder/bin/rb_keepalived_*_notify_*.sh').any? { |f| !shell_out('ls', '-Z', f).stdout.include?('keepalived_unconfined_script_exec_t') } }
+    end
+
     template '/etc/keepalived/keepalived.conf' do
       cookbook 'keepalived'
       source 'keepalived.conf.erb'

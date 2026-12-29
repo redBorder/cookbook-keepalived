@@ -1,10 +1,66 @@
 #!/bin/bash
 
-if hostname -I | grep -qw <%= @vip %>; then
-    iptables -t nat -D PREROUTING -d <%= @vip %> -j REDIRECT &>/dev/null
+# Nodes without the VIP redirect its packets (LVS DR) to the local services. With
+# firewalld the rule is a direct rule, runtime and permanent: firewalld flushes the
+# iptables tables in every reload when it has direct rules, so a plain iptables
+# rule was lost and the clients balanced to this node got "no route to host".
+# Without firewalld (or if firewall-cmd fails) it is a plain iptables rule.
+VIP=<%= @vip %>
+RULE="-d $VIP -j REDIRECT"
+DIRECT="ipv4 nat PREROUTING 0 $RULE"
+
+# keepalived runs the scripts of consecutive transitions at the same time: one at a
+# time, and each one applies the state of this node when it runs
+exec 9>/run/rb_keepalived_notify_${VIP}.lock
+flock -w 60 9
+
+has_vip() {
+    hostname -I | grep -qw $VIP
+}
+
+firewalld_running() {
+    firewall-cmd --state &>/dev/null
+}
+
+iptables_rule() {
+    iptables -t nat -C PREROUTING $RULE 2>/dev/null
+}
+
+# $1: "" (runtime) or --permanent
+direct_rule() {
+    firewall-cmd $1 --direct --query-rule $DIRECT &>/dev/null
+}
+
+remove_iptables_rules() {
+    while iptables -t nat -D PREROUTING $RULE 2>/dev/null; do :; done
+}
+
+if has_vip; then
+    if firewalld_running; then
+        if direct_rule ""; then
+            # firewalld removes the rule from iptables: it must be there
+            iptables_rule || iptables -t nat -A PREROUTING $RULE
+            firewall-cmd --direct --remove-rule $DIRECT >/dev/null
+        fi
+        direct_rule --permanent && firewall-cmd --permanent --direct --remove-rule $DIRECT >/dev/null
+    fi
+    remove_iptables_rules
 else
-    if ! iptables -t nat -C PREROUTING -d <%= @vip %> -j REDIRECT 2>/dev/null; then
-        iptables -t nat -A PREROUTING -d <%= @vip %> -j REDIRECT
+    ok=false
+    if firewalld_running; then
+        if direct_rule ""; then
+            # lost from iptables while firewalld still has it
+            iptables_rule || iptables -t nat -A PREROUTING $RULE
+            ok=true
+        else
+            # the plain rule of the older versions of this script
+            remove_iptables_rules
+            firewall-cmd --direct --add-rule $DIRECT >/dev/null && ok=true
+        fi
+        direct_rule --permanent || firewall-cmd --permanent --direct --add-rule $DIRECT >/dev/null
+    fi
+    if ! $ok && ! iptables_rule; then
+        iptables -t nat -A PREROUTING $RULE
     fi
 fi
 
@@ -15,7 +71,7 @@ fi
 # redirecting them locally instead of balancing them. Drop the UDP entries
 # for the VIP so the next packet is evaluated again. TCP (nginx) is left alone.
 if command -v conntrack &>/dev/null; then
-    conntrack -D -p udp -d <%= @vip %> &>/dev/null
+    conntrack -D -p udp -d $VIP &>/dev/null
 fi
 
 exit 0

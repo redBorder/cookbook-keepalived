@@ -57,6 +57,7 @@ action :add do
         mode '0755'
         retries 2
         variables(vip: virtual_ips['external']['nginx']['ip'])
+        notifies :run, 'execute[apply_keepalived_notify_nginx]', :delayed
       end
 
       template '/usr/lib/redborder/bin/rb_keepalived_backup_notify_nginx.sh' do
@@ -67,6 +68,16 @@ action :add do
         mode '0755'
         retries 2
         variables(vip: virtual_ips['external']['nginx']['ip'])
+        notifies :run, 'execute[apply_keepalived_notify_nginx]', :delayed
+      end
+
+      # keepalived only runs a notify script on a transition: a script that chef changed
+      # (a new REDIRECT, a new virtual ip) is run once so that it applies now. It sets
+      # the state of this node (virtual ip or not), the same for master and backup
+      execute 'apply_keepalived_notify_nginx' do
+        command '/usr/lib/redborder/bin/rb_keepalived_backup_notify_nginx.sh'
+        only_if 'systemctl is-active --quiet keepalived'
+        action :nothing
       end
     end
 
@@ -89,7 +100,15 @@ action :add do
           mode '0755'
           retries 2
           variables(vip: vip)
+          notifies :run, "execute[apply_keepalived_notify_#{svc}]", :delayed
         end
+      end
+
+      # Changed scripts are run once, as for nginx
+      execute "apply_keepalived_notify_#{svc}" do
+        command "/usr/lib/redborder/bin/rb_keepalived_backup_notify_#{svc}.sh"
+        only_if 'systemctl is-active --quiet keepalived'
+        action :nothing
       end
     end
 

@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.3
+
+  - Miguel Negrón
+    - [d253074] Merge pull request #33 from redBorder/bugfix/#27904_vip_redirect_survives_reloads
+  - manegron
+    - [d253074] Keep the REDIRECT of the virtual ips across the reloads of firewalld
+
 ## 3.1.2
 
   - Miguel Negrón

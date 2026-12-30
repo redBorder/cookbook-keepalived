@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.5
+
+  - Miguel Negrón
+    - [85b40ee] Merge pull request #35 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [7a3c613] Pin the CI tools and restrict the workflow token
+
 ## 3.1.4
 
   - Miguel Negrón

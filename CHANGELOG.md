@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.7
+
+  - Miguel Negrón
+    - [f09f964] Merge pull request #40 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [9905890] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 3.1.6
 
   - Miguel Negrón

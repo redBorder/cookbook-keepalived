@@ -1,6 +1,13 @@
 cookbook-keepalived CHANGELOG
 ===============
 
+## 3.1.6
+
+  - Miguel Negrón
+    - [04a0a61] Merge pull request #39 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [6cff4ce] Update the pinned actions to their Node 24 versions
+
 ## 3.1.5
 
   - Miguel Negrón
